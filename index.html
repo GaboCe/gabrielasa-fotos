@@ -661,9 +661,18 @@ legend{font-family:var(--f-dato);font-size:12px;text-transform:uppercase;letter-
   function leerHash(){
     const h=(location.hash||"").slice(1);
     let m=h.match(/^(banda|lugar)-(.+)$/);
-    if(m){const ev=datos.eventos.find(e=>slug(val(e,m[1]))===m[2]); if(ev)sel[m[1]]=val(ev,m[1]); return null}
+    if(m){const ev=datos.eventos.find(e=>slug(val(e,m[1]))===m[2]); if(!ev)return null; sel[m[1]]=val(ev,m[1]); return "fotos"}
     if(/^(foto|show)-/.test(h))return h;
     return null;
+  }
+
+  /* Baja hasta las fotos y se queda ahí aunque la página se acomode al cargar, hasta que la persona toque algo */
+  function irA(el){
+    if("scrollRestoration" in history)history.scrollRestoration="manual";
+    const ir=()=>{let y=-18;for(let n=el;n;n=n.offsetParent)y+=n.offsetTop;scrollTo({top:y,behavior:"instant"})}; ir();
+    const ro="ResizeObserver" in window?new ResizeObserver(ir):null, gestos=["wheel","touchstart","pointerdown","keydown"];
+    const fin=()=>{ro?.disconnect();gestos.forEach(g=>removeEventListener(g,fin))};
+    ro?.observe(document.body); gestos.forEach(g=>addEventListener(g,fin,{passive:true})); setTimeout(fin,4000);
   }
 
   fetch("eventos.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
@@ -671,6 +680,7 @@ legend{font-family:var(--f-dato);font-size:12px;text-transform:uppercase;letter-
     const destino=leerHash();
     $("#aviso").hidden=!!d.whatsapp;
     if(d.whatsapp)$("#cartel-wa").href=`https://wa.me/${d.whatsapp}?text=${encodeURIComponent("Hola Gabriel, vi tus fotos en la web.")}`;
+    if(destino==="fotos")datos.eventos.forEach(e=>{if((!sel.banda||nombre(e)===sel.banda)&&(!sel.lugar||e.lugar===sel.lugar)&&sel.banda)abiertos.add(e.id)});
     render();
     const pt=$("#portada");
     (d.portada||[]).forEach(c=>{const i=visibles.findIndex(v=>codigo(v.ev,v.f)===c);if(i<0)return;const {ev,f}=visibles[i];
@@ -678,7 +688,8 @@ legend{font-family:var(--f-dato);font-size:12px;text-transform:uppercase;letter-
       b.innerHTML=`<img src="fotos/${ev.id}/${f.archivo}.jpg" alt="">`;b.onclick=()=>abrir(visibles.findIndex(v=>codigo(v.ev,v.f)===c));pt.appendChild(b)});
     pt.hidden=!pt.children.length;
     if(destino&&destino.startsWith("foto-")){const c=destino.slice(5);const i=visibles.findIndex(v=>codigo(v.ev,v.f)===c);if(i>=0)abrir(i,true)}
-    else if(destino){const sid=destino.slice(5);abiertos.add(sid);const ea=document.getElementById(destino);if(ea){ea.classList.add("abierto");ea.querySelector(".ver-mas")?.remove()}const el=ea;if(el){el.scrollIntoView({block:"start"});el.classList.add("resalta");setTimeout(()=>el.classList.remove("resalta"),2500)}}
+    else if(destino==="fotos"){const el=$("#eventos .evento");if(el)irA(el)}
+    else if(destino){const sid=destino.slice(5);abiertos.add(sid);const ea=document.getElementById(destino);if(ea){ea.classList.add("abierto");ea.querySelector(".ver-mas")?.remove()}const el=ea;if(el){irA(el);el.classList.add("resalta");setTimeout(()=>el.classList.remove("resalta"),2500)}}
   }).catch(()=>{$("#eventos").innerHTML='<p class="vacio">No se pudieron cargar las fotos. Recargá la página.</p>'});
 })();
 </script>
