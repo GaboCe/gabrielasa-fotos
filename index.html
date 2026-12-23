@@ -371,7 +371,7 @@ legend{font-family:var(--f-dato);font-size:12px;text-transform:uppercase;letter-
 
 <!-- Visor de foto -->
 <div class="capa" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
-  <div class="capa-img" id="lb-fondo"><div class="capa-marco"><img id="lb-foto" alt=""><span class="marca">© GABRIEL ASA</span></div></div>
+  <div class="capa-img" id="lb-fondo"><div class="capa-marco"><img id="lb-foto" alt=""></div></div>
   <div class="panel">
     <span class="cod" id="lb-cod"></span>
     <div class="lb-tit"><h3 id="lb-titulo"></h3><div class="flechas"><button type="button" class="flecha-btn" id="lb-ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="flecha-btn" id="lb-sig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
@@ -392,7 +392,7 @@ legend{font-family:var(--f-dato);font-size:12px;text-transform:uppercase;letter-
 
 <!-- Pantalla de pedido -->
 <div class="capa pedido" id="pd" hidden role="dialog" aria-modal="true" aria-label="Armar pedido">
-  <div class="capa-img"><div class="capa-marco"><img id="pd-foto" alt=""><span class="marca">© GABRIEL ASA</span></div></div>
+  <div class="capa-img"><div class="capa-marco"><img id="pd-foto" alt=""></div></div>
   <div class="panel">
     <span class="cod" id="pd-cod"></span>
     <h3>Tu pedido</h3>
@@ -532,7 +532,7 @@ legend{font-family:var(--f-dato);font-size:12px;text-transform:uppercase;letter-
         const bt=document.createElement("button"); bt.type="button"; bt.className="foto"+(k>=MUESTRA?" extra":"");
         bt.style.setProperty("--r",f.r||0.667);
         bt.setAttribute("aria-label",`Ver foto ${codigo(ev,f)}`);
-        bt.innerHTML=`<img src="fotos/${ev.id}/${f.archivo}-t.jpg" alt="" loading="lazy" draggable="false"><span class="marca">© GABRIEL ASA</span>`;
+        bt.innerHTML=`<img src="fotos/${ev.id}/${f.archivo}-t.jpg" alt="" loading="lazy" draggable="false">`;
         const im=bt.querySelector("img"); const ok=()=>im.classList.add("cargo"); if(im.complete&&im.naturalWidth)ok(); else {im.addEventListener("load",ok);im.addEventListener("error",ok)}
         bt.addEventListener("click",()=>abrir(i));
         g.appendChild(bt);
